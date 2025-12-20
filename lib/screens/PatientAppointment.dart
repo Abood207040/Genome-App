@@ -1,36 +1,53 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
+import 'package:genome/src/theme_provider.dart';
+import 'package:genome/src/utils/language_provider.dart';
+import '../main.dart';
 
 class MyAppointmentsPage extends StatelessWidget {
   const MyAppointmentsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    final isDark = themeProvider.isDarkMode;
     final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {
-      return const Scaffold(
-        body: Center(child: Text("You must be logged in")),
+      return Scaffold(
+        body: Center(
+          child: AutoTranslateText(
+            "You must be logged in",
+            style: TextStyle(
+              color: isDark ? Colors.white : Colors.black87,
+            ),
+          ),
+        ),
       );
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xffeef0f8),
+      backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xffeef0f8),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xffB71C1C), size: 30),
+          icon: Icon(
+            Icons.arrow_back,
+            color: isDark ? Colors.redAccent : const Color(0xffB71C1C),
+            size: 30
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: AutoTranslateText(
           "My Appointments",
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Color(0xff1F3C88),
+            color: isDark ? Colors.white : const Color(0xff1F3C88),
           ),
         ),
         centerTitle: true,
@@ -49,16 +66,19 @@ class MyAppointmentsPage extends StatelessWidget {
             }
 
             if (snapshot.hasError) {
-              return Center(child: Text("Error: ${snapshot.error}"));
+              return Center(child: AutoTranslateText("Error: ${snapshot.error}"));
             }
 
             final docs = snapshot.data?.docs ?? [];
 
             if (docs.isEmpty) {
-              return const Center(
-                child: Text(
+              return Center(
+                child: AutoTranslateText(
                   "No Appointments Found",
-                  style: TextStyle(fontSize: 18, color: Colors.grey),
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: isDark ? Colors.grey[400] : Colors.grey,
+                  ),
                 ),
               );
             }
@@ -71,6 +91,7 @@ class MyAppointmentsPage extends StatelessWidget {
 
                 return _appointmentCard(
                   appointment: data,
+                  isDark: isDark,
                 );
               },
             );
@@ -84,6 +105,7 @@ class MyAppointmentsPage extends StatelessWidget {
 
   Widget _appointmentCard({
     required Map<String, dynamic> appointment,
+    required bool isDark,
   }) {
     final doctorName = appointment['doctorName'];
     final status = appointment['status'];
@@ -93,6 +115,8 @@ class MyAppointmentsPage extends StatelessWidget {
     Color statusColor = Colors.orange;
     if (status == "Approved") statusColor = Colors.green;
     if (status == "Rejected") statusColor = Colors.red;
+    if (status == "Done") statusColor = Colors.blue;
+    if (status == "Cancel") statusColor = Colors.orange;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 15),
@@ -128,19 +152,19 @@ class MyAppointmentsPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AutoTranslateText(
                   "Dr. $doctorName",
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xff1F3C88),
+                    color: isDark ? Colors.white : const Color(0xff1F3C88),
                   ),
                 ),
                 const SizedBox(height: 5),
-                Text("Date: $date"),
-                Text("Time: $time"),
+                AutoTranslateText("Date: $date"),
+                AutoTranslateText("Time: $time"),
                 const SizedBox(height: 7),
-                Text(
+                AutoTranslateText(
                   status,
                   style: TextStyle(
                     fontSize: 15,

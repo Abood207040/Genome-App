@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
+import 'package:genome/src/theme_provider.dart';
+import 'package:genome/src/utils/language_provider.dart';
+import '../../../main.dart';
 import 'booked_successfully_page.dart';
 import 'select_date_time_page.dart';
 
@@ -220,27 +224,40 @@ class _BookAppointmentPageState extends State<BookAppointmentPage> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    final isDark = themeProvider.isDarkMode;
+
     return Scaffold(
-      backgroundColor: const Color(0xffeef0f8),
+      backgroundColor: isDark ? const Color(0xFF0F0F23) : const Color(0xffeef0f8),
       body: Center(
         child: Container(
           width: 350,
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.9),
+            color: isDark
+                ? const Color(0xFF1A1A35).withOpacity(0.9)
+                : Colors.white.withOpacity(0.9),
             borderRadius: BorderRadius.circular(25),
+            boxShadow: [
+              BoxShadow(
+                color: (isDark ? Colors.black : Colors.grey).withOpacity(0.1),
+                spreadRadius: 2,
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 10),
-                const Text(
+                AutoTranslateText(
                   "Book an appointment",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 20,
-                    color: Color(0xff1F3C88),
+                    color: isDark ? const Color(0xFFE2E8F0) : const Color(0xff1F3C88),
                   ),
                 ),
                 const SizedBox(height: 15),
@@ -248,20 +265,42 @@ class _BookAppointmentPageState extends State<BookAppointmentPage> {
                 // Doctor dropdown
                 DropdownButtonFormField<String>(
                   decoration: InputDecoration(
-                    labelText: "Select Doctor",
+                    label: AutoTranslateText("Select Doctor"),
                     filled: true,
-                    fillColor: const Color(0xffe8eaf3),
+                    fillColor: isDark ? const Color(0xFF242449) : const Color(0xffe8eaf3),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
                       borderSide: BorderSide.none,
                     ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(15),
+                      borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF3B3B5A) : Colors.transparent,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(15),
+                      borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF6366F1) : const Color(0xff1F3C88),
+                        width: 2,
+                      ),
+                    ),
+                    labelStyle: TextStyle(
+                      color: isDark ? const Color(0xFFCBD5E1) : const Color(0xff1F3C88),
+                    ),
                   ),
+                  dropdownColor: isDark ? const Color(0xFF1A1A35) : Colors.white,
                   value: selectedDoctorId,
                   items: _doctors
                       .map(
                         (doc) => DropdownMenuItem<String>(
                           value: doc['id'],
-                          child: Text(doc['name']),
+                          child: Text(
+                            doc['name'],
+                            style: TextStyle(
+                              color: isDark ? const Color(0xFFE2E8F0) : Colors.black87,
+                            ),
+                          ),
                         ),
                       )
                       .toList(),
@@ -276,33 +315,53 @@ class _BookAppointmentPageState extends State<BookAppointmentPage> {
                       _selectedTime = null;
                     });
                   },
-                  hint: const Text("Choose doctor"),
+                  hint: AutoTranslateText(
+                    "Choose a doctor",
+                    style: TextStyle(
+                      color: isDark ? const Color(0xFF64748B) : Colors.grey,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 15),
 
-                _customField("Full Name", _nameController, errorText: errorName),
-                _customField("Phone Number", _phoneController,
-                    errorText: errorPhone),
-                _customField("Email", _emailController, errorText: errorEmail),
+                _customField(
+                  "Full Name",
+                  _nameController,
+                  errorText: errorName,
+                  isDark: isDark,
+                ),
+                _customField(
+                  "Phone Number",
+                  _phoneController,
+                  errorText: errorPhone,
+                  isDark: isDark,
+                ),
+                _customField(
+                  "Email",
+                  _emailController,
+                  errorText: errorEmail,
+                  isDark: isDark,
+                ),
 
                 const SizedBox(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    AutoTranslateText(
                       "Schedules",
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
+                        color: isDark ? const Color(0xFFE2E8F0) : const Color(0xff1F3C88),
                       ),
                     ),
                     InkWell(
                       onTap: _selectDateTime,
-                      child: const Text(
+                      child: AutoTranslateText(
                         "View >",
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: Colors.grey,
+                          color: isDark ? const Color(0xFF64748B) : Colors.grey,
                         ),
                       ),
                     ),
@@ -312,20 +371,27 @@ class _BookAppointmentPageState extends State<BookAppointmentPage> {
                 Container(
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
-                    color: const Color(0xffe8eaf3),
+                    color: isDark ? const Color(0xFF242449) : const Color(0xffe8eaf3),
                     borderRadius: BorderRadius.circular(15),
+                    border: Border.all(
+                      color: isDark ? const Color(0xFF3B3B5A) : Colors.transparent,
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.calendar_month,
-                          color: Color(0xff1F3C88), size: 30),
+                      Icon(Icons.calendar_month,
+                          color: isDark ? const Color(0xFF6366F1) : const Color(0xff1F3C88),
+                          size: 30),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(
+                        child: AutoTranslateText(
                           _selectedDay == null || _selectedTime == null
                               ? "No Selected time"
                               : "${_selectedDay!.weekdayName}, ${_selectedDay!.monthName} ${_selectedDay!.day}\nDoctor: ${selectedDoctorName ?? 'Not selected'}\n$_selectedTime",
-                          style: const TextStyle(fontSize: 14),
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: isDark ? const Color(0xFFE2E8F0) : Colors.black87,
+                          ),
                         ),
                       ),
                     ],
@@ -336,14 +402,16 @@ class _BookAppointmentPageState extends State<BookAppointmentPage> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xff1F3C88),
+                      backgroundColor: isDark ? const Color(0xFF6366F1) : const Color(0xff1F3C88),
                       padding: const EdgeInsets.symmetric(vertical: 15),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15),
                       ),
+                      elevation: 2,
+                      shadowColor: (isDark ? const Color(0xFF6366F1) : const Color(0xff1F3C88)).withOpacity(0.3),
                     ),
                     onPressed: _bookAppointment,
-                    child: const Text(
+                    child: AutoTranslateText(
                       "Book",
                       style: TextStyle(fontSize: 18, color: Colors.white),
                     ),
@@ -358,23 +426,48 @@ class _BookAppointmentPageState extends State<BookAppointmentPage> {
   }
 
   Widget _customField(String label, TextEditingController controller,
-      {String? errorText}) {
+      {String? errorText, required bool isDark}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+        AutoTranslateText(
+          label,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: isDark ? const Color(0xFFE2E8F0) : const Color(0xff1F3C88),
+          ),
+        ),
         const SizedBox(height: 7),
         TextField(
           controller: controller,
+          style: TextStyle(
+            color: isDark ? const Color(0xFFE2E8F0) : Colors.black87,
+          ),
           decoration: InputDecoration(
             filled: true,
-            fillColor: const Color(0xffe8eaf3),
+            fillColor: isDark ? const Color(0xFF242449) : const Color(0xffe8eaf3),
             contentPadding: const EdgeInsets.symmetric(horizontal: 15),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
               borderSide: BorderSide.none,
             ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(15),
+              borderSide: BorderSide(
+                color: isDark ? const Color(0xFF3B3B5A) : Colors.transparent,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(15),
+              borderSide: BorderSide(
+                color: isDark ? const Color(0xFF6366F1) : const Color(0xff1F3C88),
+                width: 2,
+              ),
+            ),
             errorText: errorText,
+            errorStyle: TextStyle(
+              color: isDark ? const Color(0xFFEF4444) : Colors.red,
+            ),
           ),
         ),
         const SizedBox(height: 15),

@@ -20,31 +20,12 @@ class SettingPage extends StatefulWidget {
 
 class _SettingPageState extends State<SettingPage> {
   late bool isLanguageSwitched;
-  int _currentIndex = 2; // الإعدادات هي الصفحة الثالثة (index 2)
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final lang = Provider.of<LanguageProvider>(context, listen: false);
     isLanguageSwitched = lang.locale?.languageCode == 'en';
-  }
-
-  void _onItemTapped(int index) {
-    if (index == _currentIndex) return; // إذا كانت الصفحة نفسها، لا تفعل شيء
-
-    // التنقل بين الصفحات باستخدام pushReplacement بدل pushAndRemoveUntil
-    if (index == 0) {
-      // الانتقال إلى Home
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => HomeScreen()));
-    } else if (index == 1) {
-      // الانتقال إلى Chat
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => ChatScreen()));
-    }
-    // index == 2 هو Settings ونحن بالفعل هنا، لذلك لا نفعل شيء
   }
 
   @override
@@ -181,68 +162,6 @@ class _SettingPageState extends State<SettingPage> {
               ),
             ),
           ],
-        ),
-      ),
-
-      // Bottom Navigation Bar
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.3),
-              spreadRadius: 2,
-              blurRadius: 10,
-              offset: Offset(0, -3),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-          child: BottomNavigationBar(
-            currentIndex: _currentIndex,
-            onTap: _onItemTapped,
-            backgroundColor: themeProvider.isDarkMode ? Color(0xff1e1e1e) : Color(0xffcac7e0),
-            selectedItemColor: themeProvider.isDarkMode ? Colors.deepPurple.shade200 : Colors.indigo.shade900,
-            unselectedItemColor: themeProvider.isDarkMode ? Colors.grey.shade400 : Colors.indigo.shade700,
-            selectedLabelStyle: TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
-            ),
-            unselectedLabelStyle: TextStyle(
-              fontWeight: FontWeight.w500,
-              fontSize: 12,
-            ),
-            items: [
-              BottomNavigationBarItem(
-                icon: Icon(
-                  Icons.home_rounded,
-                  size: _currentIndex == 0 ? 28 : 24,
-                ),
-                label: 'Home',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(
-                  Icons.chat_rounded,
-                  size: _currentIndex == 1 ? 28 : 24,
-                ),
-                label: 'Chat',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(
-                  Icons.settings_rounded,
-                  size: _currentIndex == 2 ? 28 : 24,
-                ),
-                label: 'Settings',
-              ),
-            ],
-          ),
         ),
       ),
     );

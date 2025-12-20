@@ -10,6 +10,7 @@ import 'package:genome/screens/settings.dart';
 import 'package:genome/src/book/book_appointment_page.dart';
 import 'package:genome/src/book/select_date_time_page.dart';
 import 'package:genome/screens/home_screen.dart';
+import '../main.dart';
 
 class ReviewPage extends StatefulWidget {
   final String name;
@@ -33,19 +34,24 @@ class _ReviewPageState extends State<ReviewPage> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    final isDark = themeProvider.isDarkMode;
+
     return Scaffold(
       body: Stack(
         children: [
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFFE7E7F7),
-                  Color(0xFFC5C4E2),
-                  Color(0xFFB3B2D3),
-                ],
+                colors: isDark
+                  ? [const Color(0xFF1E1E2C), const Color(0xFF121212)]
+                  : [
+                      const Color(0xFFE7E7F7),
+                      const Color(0xFFC5C4E2),
+                      const Color(0xFFB3B2D3),
+                    ],
               ),
             ),
           ),
@@ -76,13 +82,13 @@ class _ReviewPageState extends State<ReviewPage> {
 
                   const SizedBox(height: 10),
 
-                  const Center(
-                    child: Text(
+                  Center(
+                    child: AutoTranslateText(
                       "Review",
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF273273),
+                        color: isDark ? Colors.white : const Color(0xFF273273),
                       ),
                     ),
                   ),
@@ -106,10 +112,10 @@ class _ReviewPageState extends State<ReviewPage> {
                   Center(
                     child: Text(
                       widget.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF273273),
+                        color: isDark ? Colors.white : const Color(0xFF273273),
                       ),
                     ),
                   ),
@@ -119,9 +125,10 @@ class _ReviewPageState extends State<ReviewPage> {
                   Center(
                     child: Text(
                       widget.specialty,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: Colors.black87,
+                        color: isDark ? Colors.white70 : Colors.black87,
+                    
                       ),
                     ),
                   ),
@@ -132,9 +139,9 @@ class _ReviewPageState extends State<ReviewPage> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.favorite_border,
-                          color: Color(0xFF273273),
+                          color: isDark ? Colors.redAccent : const Color(0xFF273273),
                           size: 22,
                         ),
                         const SizedBox(width: 10),
@@ -149,7 +156,7 @@ class _ReviewPageState extends State<ReviewPage> {
                             },
                             icon: Icon(
                               index < rating ? Icons.star : Icons.star_border,
-                              color: const Color(0xFF273273),
+                              color: isDark ? Colors.amber : const Color(0xFF273273),
                               size: 26,
                             ),
                           );
@@ -164,16 +171,22 @@ class _ReviewPageState extends State<ReviewPage> {
                     padding: const EdgeInsets.all(16),
                     height: 150,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.7),
+                      color: isDark
+                        ? Colors.white.withOpacity(0.1)
+                        : Colors.white.withOpacity(0.7),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: TextField(
                       controller: commentController,
                       maxLines: 6,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         border: InputBorder.none,
-                        hintText: "Enter Your Comment Here...",
-                        hintStyle: TextStyle(color: Colors.black54),
+                        hintText: Provider.of<LanguageProvider>(context).locale.languageCode == 'ar'
+                          ? "...اكتب تعليقك هنا"
+                          : "Enter Your Comment Here...",
+                        hintStyle: TextStyle(
+                          color: isDark ? Colors.white54 : Colors.black54,
+                        ),
                       ),
                     ),
                   ),
@@ -187,10 +200,10 @@ class _ReviewPageState extends State<ReviewPage> {
                         horizontal: 50,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF273273),
+                        color: isDark ? Colors.deepPurple.shade600 : const Color(0xFF273273),
                         borderRadius: BorderRadius.circular(25),
                       ),
-                      child: const Text(
+                      child: AutoTranslateText(
                         "Add Review",
                         style: TextStyle(fontSize: 18, color: Colors.white),
                       ),

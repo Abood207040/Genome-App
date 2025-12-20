@@ -92,12 +92,16 @@ class AutoTranslateText extends StatelessWidget {
   final String text;
   final TextStyle? style;
   final TextAlign? textAlign;
+  final int? maxLines;
+  final TextOverflow? overflow;
 
   const AutoTranslateText(
     this.text, {
     super.key,
     this.style,
     this.textAlign,
+    this.maxLines,
+    this.overflow,
   });
 
   @override
@@ -112,6 +116,8 @@ class AutoTranslateText extends StatelessWidget {
               snapshot.data ?? text,
               style: style,
               textAlign: textAlign,
+              maxLines: maxLines,
+              overflow: overflow,
             );
           },
         );

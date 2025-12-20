@@ -1,44 +1,55 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart'; // 💡 الاستيراد للحصول على اسم المستخدم
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
+import 'package:genome/src/theme_provider.dart';
+import 'package:genome/src/utils/language_provider.dart';
 import '../service/appointment_status_listener.dart';
 import '../service/notification_service.dart';
-// استيراد الشاشات والمكتبات الأخرى...
 import 'package:genome/src/chat/chat_screen.dart';
 import 'package:genome/screens/settings.dart';
-import 'package:genome/screens/PatientAppointment.dart'; 
+import 'package:genome/screens/PatientAppointment.dart';
 import 'package:genome/src/book/book_appointment_page.dart';
 import 'package:genome/inbox_page.dart';
+import '../main.dart';
 
-// تعريف الألوان الجديدة
-class AppColors {
-  static const Color primaryBlue = Color(0xFF2E3164);
-  static const Color lightBackground = Color(0xFFD9DAF3);
-  static const Color secondaryBackground = Color(0xFFB6B5D6);
-  static const Color cardColor = Color(0xFFA9AAD4); 
-}
-
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
-  static const double _imageSize = 110.0; 
-  static const double _largeImageSize = 150.0; 
-  static const double _smallCardHeight = 320.0; 
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  static const double _imageSize = 110.0;
+  static const double _largeImageSize = 150.0;
+  static const double _smallCardHeight = 320.0;
+
+  late ThemeProvider themeProvider;
+  late bool isDark;
 
   @override
   Widget build(BuildContext context) {
+    themeProvider = Provider.of<ThemeProvider>(context);
+    isDark = themeProvider.isDarkMode;
+
     // 💡 الحصول على بيانات المستخدم وتحديد اسم العرض
     final User? currentUser = FirebaseAuth.instance.currentUser;
-    // يتم استخدام displayName. إذا كان فارغًا، يتم استخدام "Guest"
-    final String userName = currentUser?.displayName ?? "Guest"; 
-    
+    final String userName = currentUser?.displayName ?? "Guest";
+
+    return _buildHomeScreen(userName);
+  }
+
+  Widget _buildHomeScreen(String userName) {
+
     return Scaffold(
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [AppColors.lightBackground, AppColors.secondaryBackground],
+            colors: isDark
+                ? [const Color(0xFF0F0F23), const Color(0xFF1A1A35)]
+                : [const Color(0xFFD9DAF3), const Color(0xFFB6B5D6)],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -68,26 +79,26 @@ class HomeScreen extends StatelessWidget {
                       textBaseline: TextBaseline.alphabetic, 
                       children: [
                         // 1. العنوان "HOMEPAGE"
-                        const Text(
+                        AutoTranslateText(
                           "HOMEPAGE",
                           style: TextStyle(
                             fontSize: 30,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.primaryBlue,
+                            color: isDark ? Colors.white : const Color(0xFF2E3164),
                           ),
                         ),
-                        
+
                         // 2. ترحيب المستخدم
                         Expanded(
-                          child: Text(
-                            "Welcome, $userName", // استخدام اسم المستخدم المُحدَّث
+                          child: AutoTranslateText(
+                            "Welcome, $userName",
                             textAlign: TextAlign.end,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 16, 
+                            style: TextStyle(
+                              fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primaryBlue,
+                              color: isDark ? Colors.white70 : const Color(0xFF2E3164),
                             ),
                           ),
                         ),
@@ -100,8 +111,7 @@ class HomeScreen extends StatelessWidget {
                     // 1. بطاقة حجز الموعد
                     _buildLargeCard(
                       title: "Book An Appointment Now",
-                      subtitle:
-                          "Schedule your appointment instantly with just one click.",
+                      subtitle: "Schedule your appointment instantly with just one click.",
                       image: "assets/images/Appointment.png",
                       onTap: () {
                         Navigator.push(
@@ -140,8 +150,7 @@ class HomeScreen extends StatelessWidget {
                           // بطاقة خدمة العملاء
                           child: _buildSmallSquareCard(
                             title: "Customer Service",
-                            subtitle:
-                                "Get quick support from our team whenever you need it.",
+                            subtitle: "Get quick support from our team whenever you need it.",
                             image: "assets/images/Customer Service.png",
                             onTap: () {
                               Navigator.push(
@@ -161,8 +170,7 @@ class HomeScreen extends StatelessWidget {
                     // 3. بطاقة Chatbot
                     _buildLargeCard(
                       title: "Ask Our Chatbot",
-                      subtitle:
-                          "Chat with our smart assistant for fast answers and instant help.",
+                      subtitle: "Chat with our smart assistant for fast answers and instant help.",
                       image: "assets/images/chatbot.png",
                       onTap: () {
                         Navigator.push(
@@ -222,7 +230,7 @@ class HomeScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardColor,
+        color: isDark ? const Color(0xFF1E1E2C) : const Color(0xFFA9AAD4),
         borderRadius: BorderRadius.circular(30),
       ),
       child: Column(
@@ -235,20 +243,20 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AutoTranslateText(
                       title,
-                      style: const TextStyle(
-                        fontSize: 20, 
+                      style: TextStyle(
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primaryBlue,
+                        color: isDark ? Colors.white : const Color(0xFF2E3164),
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Text(
+                    AutoTranslateText(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: AppColors.primaryBlue,
+                        color: isDark ? Colors.white70 : const Color(0xFF2E3164),
                       ),
                     ),
                   ],
@@ -283,10 +291,10 @@ class HomeScreen extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return Container(
-      height: _smallCardHeight, 
+      height: _smallCardHeight,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.cardColor,
+        color: isDark ? const Color(0xFF1E1E2C) : const Color(0xFFA9AAD4),
         borderRadius: BorderRadius.circular(30),
       ),
       child: Column(
@@ -296,22 +304,25 @@ class HomeScreen extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AutoTranslateText(
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.primaryBlue,
+                  color: isDark ? Colors.white : const Color(0xFF2E3164),
                 ),
               ),
               const SizedBox(height: 5),
-              Text(
+              AutoTranslateText(
                 subtitle,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, color: AppColors.primaryBlue),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: isDark ? Colors.white70 : const Color(0xFF2E3164)
+                ),
               ),
             ],
           ),
@@ -340,11 +351,11 @@ class HomeScreen extends StatelessWidget {
     return ElevatedButton(
       onPressed: onTap,
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primaryBlue,
+        backgroundColor: isDark ? Colors.deepPurple.shade600 : const Color(0xFF2E3164),
         padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
       ),
-      child: const Text(
+      child: const AutoTranslateText(
         "GO",
         style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
       ),
